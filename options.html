@@ -1,4 +1,3 @@
-<!-- Copyright (c) 2026 Kaokao34 (@KaokaoOfficial) - Licensed under the MIT License. -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -715,6 +714,22 @@
               <button type="button" id="btnAddDomain" class="btn-nf-red">AGGIUNGI</button>
             </div>
             <div class="tags-container" id="domainsTagsContainer"></div>
+          </div>
+
+          <div class="section-header" style="margin-top: 18px;" id="secAntiSpoiler">04 / ANTI-SPOILER</div>
+          <div class="switch-row">
+            <div><div class="switch-title" id="lblAntiSpoilerToggle">Enable Anti-Spoiler</div><div class="switch-desc" id="descAntiSpoiler">Hide potential videogame spoilers on supported pages. Filtering is keyword-based and may miss or flag content.</div></div>
+            <label class="switch"><input type="checkbox" id="toggleAntiSpoiler"><span class="slider"></span></label>
+          </div>
+          <div class="input-group">
+            <label for="spoilerGames" id="lblSpoilerGames">Game profiles (one per line: Game name | comma-separated spoiler keywords)</label>
+            <textarea id="spoilerGames" rows="5" placeholder="Grand Theft Auto VI | GTA 6, GTA VI, Lucia, Jason, ending, final mission
+Another game | character name, final boss, ending"></textarea>
+            <div id="hintSpoilerGames" style="font-size:11px;color:#888;margin-top:6px;">Use [off] before a game name to disable that profile. Profiles match when the game title appears in the page title, URL, or main heading.</div>
+          </div>
+          <div class="input-group">
+            <label for="spoilerLevel" id="lblSpoilerLevel">Concealment strength</label>
+            <select id="spoilerLevel" style="width:100%;padding:12px;background:var(--nf-surface-input);color:#fff;border:1px solid var(--nf-border);border-radius:var(--nf-radius);"><option value="general">General</option><option value="major">Major spoilers</option><option value="critical">Critical spoilers</option></select>
           </div>
 
           <div class="section-header" style="margin-top: 14px;" id="secHeader2">02 / SICUREZZA & CODICE PIN</div>

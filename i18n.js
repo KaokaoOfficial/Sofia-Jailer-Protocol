@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Kaokao34 (@KaokaoOfficial) - Licensed under the MIT License.
 "use strict";
 
 /**
@@ -123,6 +122,12 @@ const SOFIA_I18N = {
       secHeader2: "02 / SICUREZZA & CODICE PIN",
       lblPin: "PIN di Sicurezza (4 Cifre)",
       secHeader3: "03 / REGOLE & DURATA",
+      secAntiSpoiler: "04 / ANTI-SPOILER",
+      lblAntiSpoilerToggle: "Attiva Anti-Spoiler",
+      descAntiSpoiler: "Nasconde i potenziali spoiler videoludici nelle pagine supportate. Il filtro usa parole chiave e può non rilevare alcuni contenuti o segnalare falsi positivi.",
+      lblSpoilerGames: "Profili dei giochi (uno per riga: Nome gioco | parole chiave separate da virgola)",
+      hintSpoilerGames: "Usa [off] prima del nome per disattivare un profilo. Il profilo viene riconosciuto dal titolo della pagina, dall’URL o dal titolo principale.",
+      lblSpoilerLevel: "Intensità dell’oscuramento",
       lblTitleBypass: "Consenti Sblocco Straordinario",
       lblDescBypass: "Permette di inserire PIN e motivazione valida (>30 caratteri). Se non conforme, registra violazione.",
       lblWhitelist: "Parole Chiave Whitelist (Separate da virgola)",
@@ -179,6 +184,12 @@ const SOFIA_I18N = {
       secHeader2: "02 / SECURITY & PIN CODE",
       lblPin: "Security PIN (4 Digits)",
       secHeader3: "03 / RULES & DURATION",
+      secAntiSpoiler: "04 / ANTI-SPOILER",
+      lblAntiSpoilerToggle: "Enable Anti-Spoiler",
+      descAntiSpoiler: "Hide potential videogame spoilers on supported pages. Filtering is keyword-based and may miss or flag content.",
+      lblSpoilerGames: "Game profiles (one per line: Game name | comma-separated spoiler keywords)",
+      hintSpoilerGames: "Prefix a game name with [off] to disable that profile. A profile is detected from the page title, URL, or main heading.",
+      lblSpoilerLevel: "Concealment strength",
       lblTitleBypass: "Allow Emergency Bypass",
       lblDescBypass: "Allows bypass with PIN and valid reason (>30 chars). If non-compliant, logs violation.",
       lblWhitelist: "Whitelist Keywords (Comma-separated)",

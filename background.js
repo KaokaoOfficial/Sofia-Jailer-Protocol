@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Kaokao34 (@KaokaoOfficial) - Licensed under the MIT License.
 "use strict";
 
 /**

@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Kaokao34 (@KaokaoOfficial) - Licensed under the MIT License.
 "use strict";
 
 /**
@@ -749,6 +748,119 @@
     evaluateBlock();
   }
 
+  // Anti-Spoiler: independent from the Jailer blocking protocol.
+  let spoilerObserver = null;
+  let spoilerScanQueued = false;
+  const spoilerStyleId = "sofia-anti-spoiler-style";
+
+  function normalizeSpoilerText(value) {
+    return String(value || "").normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+
+  function getSpoilerProfiles() {
+    if (!config || config.antiSpoilerEnabled !== true) return [];
+    const profiles = Array.isArray(config.spoilerGames) ? config.spoilerGames : [];
+    return profiles.filter(profile => profile && profile.enabled !== false && String(profile.name || "").trim())
+      .map(profile => ({
+        name: String(profile.name).trim(),
+        terms: [profile.name, ...(Array.isArray(profile.keywords) ? profile.keywords : [])]
+          .map(normalizeSpoilerText).filter(term => term.length >= 3)
+      })).filter(profile => profile.terms.length);
+  }
+
+  function ensureSpoilerStyles() {
+    if (document.getElementById(spoilerStyleId)) return;
+    const style = document.createElement("style");
+    style.id = spoilerStyleId;
+    style.textContent = `
+      .sofia-spoiler-hidden { filter: blur(13px) !important; user-select: none !important; transition: filter .18s ease !important; cursor: pointer !important; }
+      .sofia-spoiler-hidden[data-sofia-spoiler-level="general"] { filter: blur(6px) !important; }
+      .sofia-spoiler-hidden[data-sofia-spoiler-level="major"] { filter: blur(13px) !important; }
+      .sofia-spoiler-hidden[data-sofia-spoiler-level="critical"] { filter: blur(18px) !important; }
+      .sofia-spoiler-hidden:hover, .sofia-spoiler-hidden:focus-within { filter: blur(3px) !important; }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function spoilerElementText(element) {
+    const text = element.innerText || element.textContent || "";
+    const attrs = [element.getAttribute("alt"), element.getAttribute("title"), element.getAttribute("aria-label")];
+    return normalizeSpoilerText([text, ...attrs].filter(Boolean).join(" "));
+  }
+
+  function scanForSpoilers(root = document) {
+    spoilerScanQueued = false;
+    const profiles = getSpoilerProfiles();
+    if (!profiles.length || !document.documentElement) {
+      document.querySelectorAll(".sofia-spoiler-hidden").forEach(el => {
+        el.classList.remove("sofia-spoiler-hidden");
+        el.removeAttribute("data-sofia-spoiler-level");
+      });
+      return;
+    }
+    ensureSpoilerStyles();
+    const candidates = [];
+    if (root.nodeType === Node.ELEMENT_NODE && root.matches?.("p, li, article, blockquote, figure, [role='article'], h1, h2, h3, img")) candidates.push(root);
+    if (root.querySelectorAll) candidates.push(...root.querySelectorAll("p, li, article, blockquote, figure, [role='article'], h1, h2, h3, img"));
+    const level = config.spoilerLevel === "general" ? "general" : config.spoilerLevel === "major" ? "major" : "critical";
+    const pageContext = normalizeSpoilerText([document.title, window.location.href, ...Array.from(document.querySelectorAll("h1"), h => h.innerText || "")].join(" "));
+    // Compare both full names and compact forms, so variants such as "GTA 6" and "GTA VI" match.
+    const normalizedPageContext = pageContext.replace(/\bvi\b/g, "6");
+    const compactPageContext = normalizedPageContext.replace(/\s+/g, "");
+    const activeProfiles = profiles.filter(profile => {
+      const normalizedName = normalizeSpoilerText(profile.name).replace(/\bvi\b/g, "6");
+      const compactName = normalizedName.replace(/\s+/g, "");
+      const initials = profile.name.split(/\s+/).map(word => word[0]).join("").toLowerCase().replace(/vi$/, "6");
+      return normalizedPageContext.includes(normalizedName)
+        || compactPageContext.includes(compactName)
+        || (initials.length >= 3 && compactPageContext.includes(initials));
+    });
+    if (!activeProfiles.length) {
+      document.querySelectorAll(".sofia-spoiler-hidden").forEach(el => {
+        el.classList.remove("sofia-spoiler-hidden");
+        el.removeAttribute("data-sofia-spoiler-level");
+      });
+      return;
+    }
+    for (const element of candidates) {
+      if (!(element instanceof Element) || element.closest("#sofia-root-host, .sofia-spoiler-hidden")) continue;
+      if (element.matches("input, textarea, button, script, style, nav, footer, header")) continue;
+      const text = spoilerElementText(element);
+      if (!text || text.length > 1800) continue;
+      const match = activeProfiles.some(profile => profile.terms.slice(1).some(term => {
+        if (term.length < 3) return false;
+        return (` ${text} `).includes(` ${term} `) || text.includes(term);
+      }));
+      if (!match) continue;
+      // Do not blur a page-sized wrapper: only the smallest content unit is concealed.
+      const rect = element.getBoundingClientRect();
+      if (rect.width > window.innerWidth * 0.95 && rect.height > window.innerHeight * 0.65) continue;
+      element.classList.add("sofia-spoiler-hidden");
+      element.dataset.sofiaSpoilerLevel = level;
+      element.setAttribute("aria-label", "Potential game spoiler hidden by Sofia. Hover to preview.");
+      element.title = "Potential spoiler — hover to preview";
+    }
+  }
+
+  function scheduleSpoilerScan(root) {
+    if (spoilerScanQueued) return;
+    spoilerScanQueued = true;
+    requestAnimationFrame(() => scanForSpoilers(root || document));
+  }
+
+  function setupAntiSpoiler() {
+    if (spoilerObserver || !document.documentElement) return;
+    scheduleSpoilerScan(document);
+    spoilerObserver = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) { scheduleSpoilerScan(node); return; }
+        }
+      }
+    });
+    spoilerObserver.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
   function init() {
     // Read directly from chrome.storage.local: instant, robust, and immune to Service Worker idle states
     chrome.storage.local.get(null, (storeRes) => {
@@ -766,6 +878,7 @@
 
       evaluateBlock();
       setupDomGuard();
+      setupAntiSpoiler();
     });
 
     // Reactive sync
@@ -776,6 +889,10 @@
           config[key] = change.newValue;
         }
         evaluateBlock();
+        if (changes.antiSpoilerEnabled || changes.spoilerGames || changes.spoilerLevel) {
+          document.querySelectorAll(".sofia-spoiler-hidden").forEach(el => { el.classList.remove("sofia-spoiler-hidden"); el.removeAttribute("data-sofia-spoiler-level"); });
+          scheduleSpoilerScan(document);
+        }
       }
     });
 
@@ -801,6 +918,7 @@
       document.addEventListener("DOMContentLoaded", () => {
         evaluateBlock();
         setupDomGuard();
+        setupAntiSpoiler();
       });
     }
   }

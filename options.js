@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Kaokao34 (@KaokaoOfficial) - Licensed under the MIT License.
 "use strict";
 
 /**
@@ -170,6 +169,12 @@ document.addEventListener("DOMContentLoaded", () => {
     set("secHeader2", t.secHeader2);
     set("lblPin", t.lblPin);
     set("secHeader3", t.secHeader3);
+    set("secAntiSpoiler", t.secAntiSpoiler);
+    set("lblAntiSpoilerToggle", t.lblAntiSpoilerToggle);
+    set("descAntiSpoiler", t.descAntiSpoiler);
+    set("lblSpoilerGames", t.lblSpoilerGames);
+    set("hintSpoilerGames", t.hintSpoilerGames);
+    set("lblSpoilerLevel", t.lblSpoilerLevel);
     set("lblTitleBypass", t.lblTitleBypass);
     set("lblDescBypass", t.lblDescBypass);
     set("lblWhitelist", t.lblWhitelist);
@@ -291,6 +296,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (Array.isArray(currentConfig.whitelist)) {
         document.getElementById("whitelist").value = currentConfig.whitelist.join(", ");
       }
+      const antiSpoilerToggle = document.getElementById("toggleAntiSpoiler");
+      const spoilerGamesInput = document.getElementById("spoilerGames");
+      const spoilerLevelInput = document.getElementById("spoilerLevel");
+      if (antiSpoilerToggle) antiSpoilerToggle.checked = currentConfig.antiSpoilerEnabled === true;
+      if (spoilerGamesInput) spoilerGamesInput.value = (Array.isArray(currentConfig.spoilerGames) ? currentConfig.spoilerGames : [{ name: "Grand Theft Auto VI", keywords: ["GTA 6", "GTA VI", "Lucia", "Jason", "ending", "final mission"] }]).map(profile => `${profile.enabled === false ? "[off] " : ""}${profile.name} | ${(profile.keywords || []).join(", ")}`).join("\n");
+      if (spoilerLevelInput) spoilerLevelInput.value = currentConfig.spoilerLevel || "major";
+
     }
   }
 
@@ -447,6 +459,16 @@ document.addEventListener("DOMContentLoaded", () => {
         .map(s => s.trim().toLowerCase())
         .filter(Boolean);
 
+      const antiSpoilerEnabled = document.getElementById("toggleAntiSpoiler").checked;
+      const spoilerGames = document.getElementById("spoilerGames").value.split("\n").map(line => line.trim()).filter(Boolean).map(line => {
+        const parts = line.split("|");
+        const rawName = (parts.shift() || "").trim();
+        const enabled = !/^\[off\]\s*/i.test(rawName);
+        const name = rawName.replace(/^\[off\]\s*/i, "").trim();
+        return { name, keywords: parts.join("|").split(",").map(term => term.trim()).filter(Boolean), enabled };
+      }).filter(profile => profile.name);
+      const spoilerLevel = document.getElementById("spoilerLevel").value;
+
       const pinHash = await sha256(pin);
 
       const newConfig = {
@@ -459,7 +481,10 @@ document.addEventListener("DOMContentLoaded", () => {
         isInfinite,
         startDate: startTime,
         endDate: endTime,
-        violations: 0
+        violations: 0,
+        antiSpoilerEnabled,
+        spoilerGames,
+        spoilerLevel
       };
 
       chrome.storage.local.set(newConfig, () => {
