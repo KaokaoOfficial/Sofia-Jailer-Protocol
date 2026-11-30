@@ -27,7 +27,11 @@ jobs:
           cat .sofia-import/part-*.txt | base64 --decode > "$RUNNER_TEMP/sofia-3.3.0.tar.gz"
           test "$(wc -c < "$RUNNER_TEMP/sofia-3.3.0.tar.gz")" -eq 43131
           echo "78311dc2db00847dcb80d95743e994c88a0e66a65e7a3cb0996a09e6d3b8e088  $RUNNER_TEMP/sofia-3.3.0.tar.gz" | sha256sum --check
-          tar -tzf "$RUNNER_TEMP/sofia-3.3.0.tar.gz" | grep -qx 'Sofia/manifest.json'
+
+          tar -tzf "$RUNNER_TEMP/sofia-3.3.0.tar.gz" > "$RUNNER_TEMP/sofia-archive-list.txt"
+          grep -qx 'Sofia/manifest.json' "$RUNNER_TEMP/sofia-archive-list.txt"
+          grep -qx 'Sofia/content.js' "$RUNNER_TEMP/sofia-archive-list.txt"
+
           mkdir -p "$RUNNER_TEMP/sofia-extract"
           tar -xzf "$RUNNER_TEMP/sofia-3.3.0.tar.gz" -C "$RUNNER_TEMP/sofia-extract"
           test -f "$RUNNER_TEMP/sofia-extract/Sofia/manifest.json"
