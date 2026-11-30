@@ -110,6 +110,12 @@ Please report reproducible issues with:
 
 There is no guarantee of support, maintenance frequency, or compatibility with every Chromium-based browser.
 
+## Previous versions
+
+The repository also preserves **Sofia 3.2.0**, the version released before the Anti-Spoiler feature was introduced. It includes the original website-blocking and focus-management features, but **does not include the videogame Anti-Spoiler filter or the GTA VI starter profile**.
+
+You can find its source code in the [`archive/v3.2.0-no-anti-spoiler` branch](https://github.com/KaokaoOfficial/Sofia-Jailer-Protocol/tree/archive/v3.2.0-no-anti-spoiler). For the current version and its latest features, use the `main` branch.
+
 ## Contributing
 
 Suggestions and bug reports are welcome. Keep reports focused and include enough detail to reproduce the behaviour. Before proposing a change, check that it does not weaken the extension's blocking or configuration flows.
